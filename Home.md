@@ -6,9 +6,17 @@ Linux kernel crash dump files present a wide variety of different formats, many 
 
 ## Supported Formats
 
-As of version 0.1.2 of the library, following formats are supported:
+As of version 0.1.3 of the library, following formats are supported:
 
 * `ELF` dumps (including Xen Dom0 and Xen DomU)
 * dumps created by `makedumpfile`
 * original `diskdump` format (predecessor of `makedumpfile`)
 * LKCD (all versions)
+* S390 Dump
+
+## Supported Architectures
+
+As of version 0.1.3 of the library, following architectures provide virtual-to-physical translation:
+
+* x86_64
+* s390x
