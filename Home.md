@@ -18,5 +18,7 @@ As of version 0.1.3 of the library, following formats are supported:
 
 As of version 0.1.3 of the library, following architectures provide virtual-to-physical translation:
 
-* x86_64
 * s390x
+* x86_64
+
+Support for x86 (32-bit) is in GIT (not yet released), next planned is powerpc (both 32-bit and 64-bit) and Aarch64.
