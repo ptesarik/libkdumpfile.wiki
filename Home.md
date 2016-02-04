@@ -6,7 +6,7 @@ Linux kernel crash dump files present a wide variety of different formats, many 
 
 ## Documentation
 
-The source file contain embedded documentation that can be processed by [Doxygen](http://www.doxygen.org/). Here's [the result](http://libkdumpfile.tesarici.cz).
+The source files contain embedded documentation that can be processed by [Doxygen](http://www.doxygen.org/). Here's [the result](http://libkdumpfile.tesarici.cz).
 
 ## Supported Formats
 
