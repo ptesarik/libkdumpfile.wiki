@@ -17,7 +17,7 @@ Only the beginning of the file is different:
 
 The partition header is padded with 32-bit integers, where `magic[i+1] == (magic[i] + 7) * 11`. The first number appears to be always zero, but any start value is recognized as valid by `makedumpfile` and `crash`.
 
-The disk set header contains an array of per-volume information (`vol_info`). Each element of this array corresponds to one disk in the disk set. The total number of disks is in `sadump_disk_set_header.disk_num`, which is a 32-bit integer, but it seems that the maximum is artificially capped to 16 (or even 15, because the array is declared as having a size of `DUMP_DEVICE_MAX - 1`). Anyway, 
+The disk set header contains an array of per-volume information (`vol_info`). Each element of this array corresponds to one disk in the disk set. The total number of disks seems to be capped to 16 (or even 15, because the array is declared as having a size of `DUMP_DEVICE_MAX - 1`), although `sadump_disk_set_header.disk_num` is a 32-bit integer and the total size of the disk set header (in blocks) is stored in the first field (`disk_set_header_size`), so there is no inherent reason for limiting the number of disks.
 
 The rest of the file contains:
 
