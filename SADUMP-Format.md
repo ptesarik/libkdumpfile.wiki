@@ -1,0 +1,29 @@
+# Structure of a Fujitsu SADUMP file.
+
+To my best knowledge, Fujitsu has never published official documentation of their SADUMP (stand-alone dump) format. The following information is based on reading makedumpfile and crash code and observing a sample SADUMP from a PRIMEQUEST 2000 system.
+
+There are three SADUMP formats:
+ - single partition format
+ - diskset format
+ - media backup format
+
+Only the beginning of the file is different:
+
+|                         | single-partition | diskset          | media backup     |
+|-------------------------|:----------------:|:----------------:|:----------------:|
+|`sadump_media_header`    |        —         |        —         | YES              |
+|`sadump_part_header`     | set_disk_set = 0 | set_disk_set ≠ 0 | set_disk_set = ? |
+|`sadump_disk_set_header` |        ­—         | YES              |        —         |
+
+The partition header is padded with 32-bit integers, where `magic[i+1] == (magic[i] + 7) * 11`. The first number appears to be always zero, but any start value is recognized as valid by `makedumpfile` and `crash`.
+
+The disk set header contains an array of per-volume information (`vol_info`). Each element of this array corresponds to one disk in the disk set. The total number of disks is in `sadump_disk_set_header.disk_num`, which is a 32-bit integer, but it seems that the maximum is artificially capped to 16 (or even 15, because the array is declared as having a size of `DUMP_DEVICE_MAX - 1`). Anyway, 
+
+The rest of the file contains:
+
+- `sadump_header`
+- Host-dependent header (`extra_hdr_size`)
+- Arch-dependent header (`sub_hdr_size`)
+- Memory bitmap (`bitmap_blocks`)
+- Dumped memory bitmap (`dumpable_bitmap_blocks`)
+- Page data
