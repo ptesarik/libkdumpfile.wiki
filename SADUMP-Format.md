@@ -32,4 +32,4 @@ The rest of the file contains:
 - Dumped memory bitmap (`dumpable_bitmap_blocks`)
 - Page data
 
-For a diskset, the first partition contains all the headers, all other partitions (i.e. those with `set_disk_set > 1`) contain a `sadump_header` directly followed by page data.
+For a diskset, the first partition contains all the headers, subsequent partitions (i.e. those with `set_disk_set > 1`) contain a `sadump_header` directly followed by page data.
