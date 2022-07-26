@@ -12,7 +12,7 @@ Only the beginning of the file is different:
 |                         | single-partition | diskset          | media backup     |
 |-------------------------|:----------------:|:----------------:|:----------------:|
 |`sadump_media_header`    |        —         |        —         | YES              |
-|`sadump_part_header`     | set_disk_set = 0 | set_disk_set ≠ 0 | set_disk_set = ? |
+|`sadump_part_header`     | set_disk_set = 0 | set_disk_set = 1 | set_disk_set = x |
 |`sadump_disk_set_header` |        ­—         | YES              |        —         |
 
 The partition header is padded with 32-bit integers, where `magic[i+1] == (magic[i] + 7) * 11`. The first number appears to be always zero, but any start value is recognized as valid by `makedumpfile` and `crash`.
