@@ -22,8 +22,8 @@ The disk set header contains an array of per-volume information (`vol_info`). Ea
 The rest of the file contains:
 
 - `sadump_header`
-- Host-dependent header (`extra_hdr_size`)
-  - currently unused; ot even skipped by available tools if `extra_hdr_size` is not zero
+- Host-dependent header (`extra_hdr_size`) ?
+  - currently unused; not even skipped by available tools if `extra_hdr_size` is not zero
 - Arch-dependent header (`sub_hdr_size`); for Intel X86-64:
   - `uint32_t`: Total size of all `smram_cpu_state` data on all CPUs.
   - `apic_state[nr_cpus]`: APIC state for each CPU
