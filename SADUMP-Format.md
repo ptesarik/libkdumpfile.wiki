@@ -34,6 +34,6 @@ The rest of the file contains:
 
 A complete dump device thus looks like this:
 
-![sadump-plain](https://user-images.githubusercontent.com/605029/182455637-1f62f631-1dd7-499c-95f4-36c40b6836a7.svg)
+![sadump-plain](/images/sadump.svg)
 
 For a diskset, the first partition contains all the headers, subsequent partitions (i.e. those with `set_disk_set > 1`) contain a `sadump_header` directly followed by page data.
