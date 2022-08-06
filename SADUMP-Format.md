@@ -36,4 +36,4 @@ A complete dump device thus looks like this:
 
 ![sadump-plain](images/sadump.svg)
 
-For a diskset, the first partition contains all the headers, subsequent partitions (i.e. those with `set_disk_set > 1`) contain a `sadump_header` directly followed by page data.
+For a diskset, the first partition contains all the headers, subsequent partitions (i.e. those with `set_disk_set > 1`) contain a `sadump_part_header` directly followed by page data. The amount of data present in each disk is determined by the `used_device` field in the partition header.
