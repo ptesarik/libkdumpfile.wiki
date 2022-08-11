@@ -17,6 +17,7 @@ As of version 0.1.3 of the library, following formats are supported:
 * original `diskdump` format (predecessor of `makedumpfile`)
 * LKCD (all versions)
 * S390 Dump
+* SADUMP (Stand-Alone Dump, produced by Fujitsu firmware)
 
 ## Supported Architectures
 
