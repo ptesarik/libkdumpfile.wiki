@@ -10,7 +10,7 @@ The source files contain embedded documentation that can be processed by [Doxyge
 
 ## Supported Formats
 
-As of version 0.1.3 of the library, following formats are supported:
+As of version 0.5.0 of the library, following formats are supported:
 
 * `ELF` dumps (including Xen Dom0 and Xen DomU)
 * dumps created by `makedumpfile`
