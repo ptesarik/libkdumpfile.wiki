@@ -7,7 +7,7 @@ here, but the library may offer less features and/or worse performance for
 your architecture.
 
 Page Table Translation
-======================
+----------------------
 
 This step is a pre-requisite for everything else.
 
