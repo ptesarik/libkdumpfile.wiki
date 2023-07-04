@@ -119,3 +119,92 @@ clear:
 
 When you're done with this part, make a commit. These commits are titled like
 _Add newarch page table translation_.
+
+Linux Support
+-------------
+
+This section also deals with the generic OS handling. If you intend to support
+only a non-Linux operating system, you will also need to implement the generic
+infrastructure described here.
+
+First, start with a test case. The generic base name follows the pattern of
+`xlat-linux-newarch-version-variant`, where `-variant` may be missing. Each
+test case uses the following files:
+
+- script (no suffix),
+- expected results (`.expect` suffix),
+- (optional) symbolic values (`.sym` suffix),
+- (optional) memory content (`.data` suffix).
+
+Add the script to the `test_scripts` variable and the other file names to the
+`dist_check_DATA` variable in `tests/Makefile.am`.
+
+The script file defines options for `addrxlat_sys_os_init()`. A minimal base
+for Linux would be:
+
+	#! /bin/bash
+	opts=(
+		arch=newarch
+		ostype=linux
+	)
+	. "$srcdir"/xlat-os-common
+
+Initially, this test should fail with:
+
+	Checking... OS map failed: Unsupported architecture
+	ERROR
+
+Good. Let's add the base infrastructure. Add a stub initialization function to
+`src/addrxlat/newarch.c`:
+
+	/** Initialize a translation map for a newarch OS.
+	 * @param ctl  Initialization data.
+	 * @returns    Error status.
+	 */
+	addrxlat_status
+	sys_newarch(struct os_init_data *ctl)
+	{
+		switch (ctl->os_type) {
+		default:
+			return set_error(ctl->ctx, ADDRXLAT_ERR_NOTIMPL,
+					 "OS type not implemented");
+		}
+	}
+
+Also put a declaration in `src/addrxlat/addrxlat-priv.h`:
+
+	INTERNAL_DECL(sys_arch_fn, sys_newarch, );
+
+Finally, add a check to the conditional in `addrxlat_sys_os_init()` at
+`src/addrxlat/sys.c`. **FIXME:** This should be somehow merged into the
+`pte_format_names` array.
+
+Verify that the new function is used by the test case. The failure message
+should change to:
+
+	Checking... OS map failed: OS type not implemented
+	ERROR
+
+Last, implement the actual logic. This depends on how address translation is
+set up in the kernel for your specific architecture. The goal is to initialize
+a working translation system. This usually means setting up page table
+translation using the initial page table hierarchy (`swapper_pg_dir`). If you
+also set up the linear 1:1 direct mapping with `sys_set_layout()`, the
+corresponding reverse mapping is created automatically, and the translation
+system can be used to translate from physical addresses to virtual
+addresses. This is useful if your target format can handle only virtual
+addresses.
+
+Do not forget to set up the translation between machine physical and kernel
+physical addresses. In most cases, this is simply an identity mapping covering
+all physical addresses, and there is a helper for that: `sys_set_physmaps()`.
+
+The `.expect` file for the test case is a dump of the resulting translation
+system. It contains:
+- translation methods (prefixed with `@`)
+- translation mappings (_input AS_ `->` _output AS_)
+
+If symbol values are required for the test, provide them in a `.syms` file. If
+dump memory content is required, provide it in a `.data` file.
+
+Have a look at some of the already implemented architectures for inspiration.
