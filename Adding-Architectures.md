@@ -149,6 +149,11 @@ for Linux would be:
 	)
 	. "$srcdir"/xlat-os-common
 
+Note: You can run a single test case from the test suite with a command like
+`srcdir=. ./xlat-linux-newarch-version` from the `tests` directory. However,
+if you take this shortcut, remember to rebuild the library and `tests/xlat-os`
+after every change, e.g. with `(cd .. && make) && make xlat-os`.
+
 Initially, this test should fail with:
 
 	Checking... OS map failed: Unsupported architecture
