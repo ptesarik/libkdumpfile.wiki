@@ -289,34 +289,27 @@ elf_prstatus` for the new architecture like this (for a 64-bit architecture):
 
 Then add register definitions like this:
 
-	#define PRINFO(name, field, bits) \
-		{ { #name, { .depth = 0 }, KDUMP_NUMBER },	\
-		  offsetof(struct elf_prstatus, field), \
-		  (bits) / BITS_PER_BYTE }
-
-	#define REG(name, field, bits) \
-		{ { #name, { .depth = 1 }, KDUMP_NUMBER },	\
-		  offsetof(struct elf_prstatus, field), \
-		  (bits) / BITS_PER_BYTE }
+	#define REG(name, field) \
+		DERIVED_NUMBER(#name, 1, struct elf_prstatus, field)
 
 	static struct derived_attr_def newarch_reg_attrs[] = {
-		REG(r0, pr_reg[0], 64),
-		REG(r1, pr_reg[1], 64),
-		REG(r2, pr_reg[2], 64),
-		REG(r3, pr_reg[3], 64),
-		REG(r4, pr_reg[4], 64),
-		REG(r5, pr_reg[5], 64),
-		REG(r6, pr_reg[6], 64),
-		REG(r7, pr_reg[7], 64),
-		REG(r8, pr_reg[8], 64),
-		REG(r9, pr_reg[9], 64),
-		REG(r10, pr_reg[10], 64),
-		REG(r11, pr_reg[11], 64),
-		REG(r12, pr_reg[12], 64),
-		REG(r13, pr_reg[13], 64),
-		REG(r14, pr_reg[14], 64),
-		REG(r15, pr_reg[15], 64),
-		PRINFO(pid, pr_pid, 32),
+		REG(r0, pr_reg[0]),
+		REG(r1, pr_reg[1]),
+		REG(r2, pr_reg[2]),
+		REG(r3, pr_reg[3]),
+		REG(r4, pr_reg[4]),
+		REG(r5, pr_reg[5]),
+		REG(r6, pr_reg[6]),
+		REG(r7, pr_reg[7]),
+		REG(r8, pr_reg[8]),
+		REG(r9, pr_reg[9]),
+		REG(r10, pr_reg[10]),
+		REG(r11, pr_reg[11]),
+		REG(r12, pr_reg[12]),
+		REG(r13, pr_reg[13]),
+		REG(r14, pr_reg[14]),
+		REG(r15, pr_reg[15]),
+		DERIVED_NUMBER("pid", 0, struct elf_prstatus, pr_pid),
 	};
 
 Then write the `process_prstatus` arch-op for your architecture, e.g.:
