@@ -194,11 +194,9 @@ Last, implement the actual logic. This depends on how address translation is
 set up in the kernel for your specific architecture. The goal is to initialize
 a working translation system. This usually means setting up page table
 translation using the initial page table hierarchy (`swapper_pg_dir`). If you
-also set up the linear 1:1 direct mapping with `sys_set_layout()`, the
-corresponding reverse mapping is created automatically, and the translation
-system can be used to translate from physical addresses to virtual
-addresses. This is useful if your target format can handle only virtual
-addresses.
+also set up the reverse method for 1:1 direct mapping, the translation system
+can be used to translate from physical addresses to virtual addresses. This is
+useful if your target format can handle only virtual addresses.
 
 Do not forget to set up the translation between machine physical and kernel
 physical addresses. In most cases, this is simply an identity mapping covering
