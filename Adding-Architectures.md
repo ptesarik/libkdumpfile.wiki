@@ -211,3 +211,147 @@ If symbol values are required for the test, provide them in a `.syms` file. If
 dump memory content is required, provide it in a `.data` file.
 
 Have a look at some of the already implemented architectures for inspiration.
+
+CPU Registers
+-------------
+
+CPU registers are usually stored in an ELF note, which may be embedded in
+different file formats. The library core takes care of extracting the PRSTATUS
+note content, but the interpretation of the data must be implemented for each
+new architecture.
+
+First, write a test case. This is a bit ugly, because the test utilities can
+deal only with raw binary content, but here we go. The test should be called
+`elf-prstatus-newarch`. Since most fields of the ELF PRSTATUS note are common
+to all architectures, you can start by copying the script and data file for an
+existing architecture with the same word size. In `elf-prstatus-newarch.data`,
+remove the existing register values and add values for the new architecture.
+By convention, the values correspond to register names. In the script itself
+(`elf-prstatus-newarch`), change:
+
+- the `e_machine` field to the corresponding `EM_NEWARCH` value according to
+  the ELF specification,
+- `cpu.0.PRSTATUS` to match your data blob,
+- all register values (`cpu.0.reg.*`).
+
+The test case should complain about missing attributes.
+
+Note: You can run a single test case from the test suite with a command like
+`srcdir=. ./elf-prstatus-newarch` from the `tests` directory. However, if you
+take this shortcut, remember to rebuild the library and `tests/checkattr`
+after every change, e.g. with `(cd .. && make) && make checkattr`.
+
+First, add an enumerator for your architecture to `enum kdump_arch` in
+`src/kdumpfile/kdumpfile-priv.h` and add it to the `canon_arch_names` array in
+`src/kdumpfile/util.c`. Update some utility functions in the same file:
+
+- `arch_ptr_size()`
+- `machine_arch_name()`
+- `default_page_shift()`
+
+You may also want to extend `mach2arch()` in `src/kdumpfile/elfdump.c` to
+recognize ELF dumps from the new architecture and `devmem_probe()` in
+`src/kdumpfile/devmem.c` to initialize live memory source.
+
+Next, create a new file `src/kdumpfile/newarch.c` and add it to
+`libkdumpfile_la_SOURCES` in `src/kdumpfile/Makefile.am`. Define `struct
+elf_prstatus` for the new architecture like this (for a 64-bit architecture):
+
+	#include "kdumpfile-priv.h"
+
+	#define ELF_NGREG 16
+
+	struct elf_siginfo
+	{
+		int32_t si_signo;
+		int32_t si_code;
+		int32_t si_errno;
+	} __attribute__((packed));
+
+	struct elf_prstatus
+	{
+		struct elf_siginfo pr_info;
+		int16_t	pr_cursig;
+		char	_pad1[2];
+		uint64_t pr_sigpend;
+		uint64_t pr_sighold;
+		int32_t	pr_pid;
+		int32_t	pr_ppid;
+		int32_t	pr_pgrp;
+		int32_t	pr_sid;
+		struct timeval_64 pr_utime;
+		struct timeval_64 pr_stime;
+		struct timeval_64 pr_cutime;
+		struct timeval_64 pr_cstime;
+		uint64_t pr_reg[ELF_NGREG];
+		/* optional UNUSED fields may follow */
+	} __attribute__((packed));
+
+Then add register definitions like this:
+
+	#define PRINFO(name, field, bits) \
+		{ { #name, { .depth = 0 }, KDUMP_NUMBER },	\
+		  offsetof(struct elf_prstatus, field), \
+		  (bits) / BITS_PER_BYTE }
+
+	#define REG(name, field, bits) \
+		{ { #name, { .depth = 1 }, KDUMP_NUMBER },	\
+		  offsetof(struct elf_prstatus, field), \
+		  (bits) / BITS_PER_BYTE }
+
+	static struct derived_attr_def newarch_reg_attrs[] = {
+		REG(r0, pr_reg[0], 64),
+		REG(r1, pr_reg[1], 64),
+		REG(r2, pr_reg[2], 64),
+		REG(r3, pr_reg[3], 64),
+		REG(r4, pr_reg[4], 64),
+		REG(r5, pr_reg[5], 64),
+		REG(r6, pr_reg[6], 64),
+		REG(r7, pr_reg[7], 64),
+		REG(r8, pr_reg[8], 64),
+		REG(r9, pr_reg[9], 64),
+		REG(r10, pr_reg[10], 64),
+		REG(r11, pr_reg[11], 64),
+		REG(r12, pr_reg[12], 64),
+		REG(r13, pr_reg[13], 64),
+		REG(r14, pr_reg[14], 64),
+		REG(r15, pr_reg[15], 64),
+		PRINFO(pid, pr_pid, 32),
+	};
+
+Then write the `process_prstatus` arch-op for your architecture, e.g.:
+
+	static kdump_status
+	process_newarch_prstatus(kdump_ctx_t *ctx, const void *data, size_t size)
+	{
+		unsigned cpu;
+		kdump_status status;
+
+		cpu = get_num_cpus(ctx);
+		set_num_cpus(ctx, cpu + 1);
+
+		status = init_cpu_prstatus(ctx, cpu, data, size);
+		if (status != KDUMP_OK)
+			return set_error(ctx, status, "Cannot set CPU %u %s",
+					 cpu, "PRSTATUS");
+
+		if (size < sizeof(struct elf_prstatus))
+			return set_error(ctx, KDUMP_ERR_CORRUPT,
+					 "Wrong PRSTATUS size: %zu", size);
+
+		status = create_cpu_regs(
+			ctx, cpu, newarch_reg_attrs, ARRAY_SIZE(newarch_reg_attrs));
+
+		return status;
+	}
+
+	const struct arch_ops newarch_ops = {
+		.process_prstatus = process_newarch_prstatus,
+	};
+
+Add a declaration to `src/kdumpfile/kdumpfile-priv.h`:
+
+    INTERNAL_DECL(extern const struct arch_ops, newarch_ops, );
+
+Last, modify `arch_ops` in `src/kdumpfile/util.c` to return these arch-ops for
+your architecture.
