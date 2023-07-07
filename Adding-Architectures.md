@@ -249,9 +249,9 @@ First, add an enumerator for your architecture to `enum kdump_arch` in
 - `machine_arch_name()`
 - `default_page_shift()`
 
-You may also want to extend `mach2arch()` in `src/kdumpfile/elfdump.c` to
-recognize ELF dumps from the new architecture and `devmem_probe()` in
-`src/kdumpfile/devmem.c` to initialize live memory source.
+Extend `mach2arch()` in `src/kdumpfile/elfdump.c` to recognize ELF dumps from
+the new architecture and `devmem_probe()` in `src/kdumpfile/devmem.c` to
+initialize live memory source.
 
 Next, create a new file `src/kdumpfile/newarch.c` and add it to
 `libkdumpfile_la_SOURCES` in `src/kdumpfile/Makefile.am`. Define `struct
