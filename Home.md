@@ -21,9 +21,10 @@ As of version 0.5.0 of the library, following formats are supported:
 
 ## Supported Architectures
 
-As of version 0.1.3 of the library, following architectures provide virtual-to-physical translation:
+As of version 0.5.2 of the library, following architectures provide virtual-to-physical translation:
 
 * aarch64
+* arm
 * ia32
 * ppc64 (partial)
 * s390x
