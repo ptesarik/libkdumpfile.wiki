@@ -21,13 +21,14 @@ As of version 0.5.3 of the library, following formats are supported:
 
 ## Supported Architectures
 
-As of version 0.5.2 of the library, following architectures provide virtual-to-physical translation:
+As of version 0.5.4 of the library, following architectures provide virtual-to-physical translation:
 
 * aarch64
 * arm
 * ia32
 * ppc64 (partial)
+* riscv64
 * s390x
 * x86_64
 
-Next planned is RISC-V and improving ppc64.
+Next planned is improving ppc64.
