@@ -10,7 +10,6 @@ Missing for `crash` parity:
 - mips64
 - powerpc
 - ppc64
-- riscv64
 - s390
 
 Missing for `makedumpfile` parity:
@@ -19,7 +18,6 @@ Missing for `makedumpfile` parity:
 - mips64
 - powerpc
 - ppc64
-- riscv64
 - s390
 - sparc64
 
