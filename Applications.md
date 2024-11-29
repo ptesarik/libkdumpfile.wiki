@@ -7,3 +7,4 @@ Known library users:
 - an experimental branch of [makedumpfile](https://github.com/ptesarik/makedumpfile)
 - [crash-python](https://github.com/jeffmahoney/crash-python)
 - [drgn](https://github.com/osandov/drgn/)
+- [kdump-gdbserver](https://github.com/ptesarik/kdump-gdbserver/)
